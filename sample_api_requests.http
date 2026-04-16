@@ -1,0 +1,60 @@
+### Base URL (adjust port)
+@base = http://127.0.0.1:8000
+@token = YOUR_JWT_ACCESS_TOKEN
+@studentId = 1
+@sessionToken = YOUR_SESSION_UUID
+
+### --- Public: start session ---
+POST {{base}}/api/students/start
+Content-Type: application/json
+
+{
+  "full_name": "Ada Lovelace",
+  "phone_number": "+14155552671",
+  "counsellor_name": "Jane Counselor"
+}
+
+### --- Public: list questions ---
+GET {{base}}/api/questions
+
+### --- Public: submit answers (include every question_id once; session_token from start) ---
+POST {{base}}/api/responses/submit
+Content-Type: application/json
+
+{
+  "student_id": {{studentId}},
+  "session_token": "{{sessionToken}}",
+  "answers": [
+    { "question_id": 1, "option_id": 1 },
+    { "question_id": 2, "option_id": 4, "other_text": "Robotics club" }
+  ]
+}
+
+### --- Public: get result (requires X-Session-Token) ---
+GET {{base}}/api/results/{{studentId}}
+X-Session-Token: {{sessionToken}}
+
+### --- Admin: obtain JWT (staff user only) ---
+POST {{base}}/api/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "your-password"
+}
+
+### --- Admin: list students (optional ?counsellor_name=Jane%20Counselor & search) ---
+GET {{base}}/api/admin/students
+Authorization: Bearer {{token}}
+
+### --- Admin: student detail ---
+GET {{base}}/api/admin/students/{{studentId}}
+Authorization: Bearer {{token}}
+
+### --- Admin: all submissions ---
+GET {{base}}/api/admin/responses
+Authorization: Bearer {{token}}
+
+### --- Admin: all generated results ---
+GET {{base}}/api/admin/results
+Authorization: Bearer {{token}}
